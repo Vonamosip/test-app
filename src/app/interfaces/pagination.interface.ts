@@ -1,3 +1,5 @@
+import { ICharacter } from "./character.interface";
+
 export interface IApiPageInfo {
   count: number;
   pages: number;
@@ -5,7 +7,10 @@ export interface IApiPageInfo {
   prev: string | null;
 }
 
-export interface IApiResponse<T> {
-  info: IApiPageInfo;
-  results: T[];
+export interface IPaginatedResponse {
+  count: number;
+  next: string | null;
+  prev: string | null;
+  pages: number;
+  results: ICharacter[];
 }

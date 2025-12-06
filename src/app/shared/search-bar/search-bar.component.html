@@ -1,0 +1,42 @@
+<div class="w-full max-w-2xl mx-auto px-4 mb-8">
+  <mat-form-field
+    appearance="outline"
+    subscriptSizing="dynamic"
+    class="w-full
+           [&_.mdc-text-field--outlined]:!bg-white
+           [&_.mdc-text-field--outlined]:!rounded-full
+           [&_.mdc-text-field--outlined]:!shadow-md
+           [&_.mdc-text-field--outlined]:!border-none
+           [&_.mdc-notched-outline]:!hidden
+           [&_.mat-mdc-form-field-flex]:!items-center
+           [&_.mat-mdc-form-field-flex]:!h-14
+           [&_.mat-mdc-form-field-flex]:!px-4
+           focus-within:[&_.mdc-text-field--outlined]:!ring-2
+           focus-within:[&_.mdc-text-field--outlined]:!ring-blue-500
+           transition-all duration-200"
+  >
+    <mat-icon matPrefix class="!text-gray-400 !mr-2">search</mat-icon>
+    <mat-label class="!hidden">Search</mat-label>
+    <input
+      matInput
+      type="text"
+      placeholder="Find character by ID (e.g. 1, 5, 10...)"
+      [formControl]="searchControl"
+      [matAutocomplete]="auto"
+      class="!text-gray-800 !font-medium placeholder:!text-gray-400"
+    >
+    @if (searchControl.value) {
+      <button mat-icon-button matSuffix (click)="searchControl.setValue('')" type="button" class="!mr-[-8px]">
+        <mat-icon class="!text-gray-400 !text-lg">close</mat-icon>
+      </button>
+    }
+    <mat-autocomplete #auto="matAutocomplete" class="!bg-white !shadow-xl !rounded-b-xl !border !border-gray-100 !mt-2">
+      <mat-option
+        *ngFor="let character of searchedCharacters()"
+        [value]="character"
+        class="!border-b !border-gray-50 last:!border-0 hover:!bg-blue-50 !px-4 !py-2">
+        <span class="text-gray-700 font-medium">{{ character }}</span>
+      </mat-option>
+    </mat-autocomplete>
+  </mat-form-field>
+</div>
