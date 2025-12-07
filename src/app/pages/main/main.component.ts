@@ -1,12 +1,14 @@
-import { Component, OnInit, signal, WritableSignal, inject } from '@angular/core';
-import { ICharacter } from '../../interfaces/character.interface';
-import { IPaginatedResponse, IApiPageInfo } from '../../interfaces/pagination.interface';
-import { SimpsonsService } from '../../services/simpsons.service';
+import { Component, OnInit, inject } from '@angular/core';
+import { Store } from '@ngrx/store';
 import { ScrollingModule } from '@angular/cdk/scrolling';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { CharacterComponent } from "../../shared/character/character.component";
 import { SearchBarComponent } from '../../shared/search-bar/search-bar.component';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { ModalComponent } from '../../shared/modal/modal.component';
+import { ICharacter } from '../../interfaces/character.interface';
+import * as CharacterActions from '../../store/characters.actions';
+import * as CharacterSelectors from '../../store/character.selector';
+import { CommonModule } from '@angular/common';
 
 @Component({
   standalone: true,
@@ -14,6 +16,7 @@ import { ModalComponent } from '../../shared/modal/modal.component';
   templateUrl: './main.component.html',
   styleUrls: ['./main.component.scss'],
   imports: [
+    CommonModule,
     CharacterComponent,
     SearchBarComponent,
     MatProgressSpinnerModule,
@@ -22,94 +25,42 @@ import { ModalComponent } from '../../shared/modal/modal.component';
   ]
 })
 export class MainComponent implements OnInit {
-  private simpsonsService = inject(SimpsonsService);
+  private store = inject(Store);
 
-  public characters: WritableSignal<ICharacter[]> = signal([]);
-  public isLoading: WritableSignal<boolean> = signal(false);
-  public error: WritableSignal<boolean> = signal(false);
-  public selectCharacter: WritableSignal<ICharacter | null> = signal(null);
-
-  public currentPage: WritableSignal<number> = signal(1);
-  public searchId: WritableSignal<number | null> = signal(null);
-  public pagination: WritableSignal<IApiPageInfo | null> = signal(null);
+  public characters = this.store.selectSignal(CharacterSelectors.selectAllCharacters);
+  public isLoading = this.store.selectSignal(CharacterSelectors.selectIsLoading);
+  public selectCharacter = this.store.selectSignal(CharacterSelectors.selectSelectedCharacter);
+  public pagination = this.store.selectSignal(CharacterSelectors.selectPagination);
+  public currentPage = this.store.selectSignal(CharacterSelectors.selectCurrentPage);
+  public searchId = this.store.selectSignal(CharacterSelectors.selectSearchId);
 
   ngOnInit() {
-    this.loadCharacters(1, null);
+    this.onSearch('');
   }
 
   public onSearch(searchTerm: string) {
-    const numericId = parseInt(searchTerm, 10);
-    const isNumber = !isNaN(numericId) && searchTerm.trim() !== '';
-
-    this.currentPage.set(1);
-    this.pagination.set(null);
-    this.characters.set([]);
-
-    if (isNumber) {
-      this.searchId.set(numericId);
-      this.loadCharacters(null, numericId);
-    } else {
-      this.searchId.set(null);
-      this.loadCharacters(1, null);
-    }
-  }
-
-  public loadCharacters(page: number | null, id: number | null) {
-    this.isLoading.set(true);
-    this.error.set(false);
-
-    this.simpsonsService.getCharacters(page, id)
-      .subscribe({
-        next: (response: IPaginatedResponse | ICharacter) => {
-          let newChars: ICharacter[] = [];
-          if ('results' in response) {
-            newChars = response.results;
-            this.pagination.set({
-              count: response.count,
-              pages: response.pages,
-              next: response.next,
-              prev: response.prev
-            });
-          } else {
-            newChars = [response as ICharacter];
-            this.pagination.set(null);
-          }
-
-          if (id !== null || page === 1) {
-            this.characters.set(newChars);
-          } else {
-            this.characters.set([...this.characters(), ...newChars]);
-          }
-
-          this.isLoading.set(false);
-        },
-        error: () => {
-          this.error.set(true);
-          this.isLoading.set(false);
-        }
-      });
+    this.store.dispatch(CharacterActions.setSearchId({ id: searchTerm }));
   }
 
   public selectCharacterHandler(character: ICharacter) {
-    this.selectCharacter.set(character);
+    this.store.dispatch(CharacterActions.selectCharacter({ character }));
   }
 
   public closeModal() {
-    this.selectCharacter.set(null);
+    this.store.dispatch(CharacterActions.clearSelection());
   }
 
   public onScroll(index: number) {
     if (this.searchId() !== null) return;
-
     if (this.isLoading()) return;
 
-
     const totalPages = this.pagination()?.pages || 100;
+    const threshold = 5;
+    const end = index + threshold;
+    const total = this.characters().length;
 
-    if (index + 5 >= this.characters().length && this.currentPage() < totalPages) {
-      const nextPage = this.currentPage() + 1;
-      this.currentPage.set(nextPage);
-      this.loadCharacters(nextPage, null);
+    if (end >= total && this.currentPage() < totalPages) {
+      this.store.dispatch(CharacterActions.loadNextPage());
     }
   }
 

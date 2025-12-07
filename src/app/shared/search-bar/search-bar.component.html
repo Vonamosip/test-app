@@ -32,7 +32,7 @@
     }
     <mat-autocomplete #auto="matAutocomplete" class="!bg-white !shadow-xl !rounded-b-xl !border !border-gray-100 !mt-2">
       <mat-option
-        *ngFor="let character of searchedCharacters()"
+        *ngFor="let character of searchedCharactersNames()"
         [value]="character"
         class="!border-b !border-gray-50 last:!border-0 hover:!bg-blue-50 !px-4 !py-2">
         <span class="text-gray-700 font-medium">{{ character }}</span>

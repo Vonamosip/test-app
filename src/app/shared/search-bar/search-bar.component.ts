@@ -1,16 +1,14 @@
-import { Component, computed, inject, OnInit, signal, Output, EventEmitter, DestroyRef } from '@angular/core';
+import { Component, computed, inject, Output, EventEmitter } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { MatAutocompleteModule } from '@angular/material/autocomplete';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
-import { debounceTime, distinctUntilChanged, switchMap, finalize, tap } from 'rxjs/operators';
-import { of } from 'rxjs';
-import { SimpsonsService } from '../../services/simpsons.service';
-import { ICharacter } from '../../interfaces/character.interface';
-import { IPaginatedResponse } from '../../interfaces/pagination.interface';
-import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
 import { MatIconModule } from '@angular/material/icon';
+import { Store } from '@ngrx/store';
+import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
+import * as CharacterActions from '../../store/characters.actions';
+import * as CharacterSelectors from '../../store/character.selector';
 
 @Component({
   selector: 'app-search-bar',
@@ -26,55 +24,26 @@ import { MatIconModule } from '@angular/material/icon';
   templateUrl: './search-bar.component.html',
   styleUrls: ['./search-bar.component.scss']
 })
-export class SearchBarComponent implements OnInit {
+export class SearchBarComponent {
   @Output() searchChange = new EventEmitter<string>();
 
-  private destroyRef = inject(DestroyRef);
-  private simpsonsService = inject(SimpsonsService);
+  private store = inject(Store);
 
   public searchControl = new FormControl('');
-  public characters = signal<ICharacter[]>([]);
-  public isLoading = signal(false);
 
-  public searchedCharacters = computed(() => {
-    const chars = this.characters();
-    if (!chars) return [];
-    return chars.map(c => c.name);
+  public autocompleteCharacters = this.store.selectSignal(CharacterSelectors.selectAutocompleteOptions);
+
+  public searchedCharactersNames = computed(() => {
+    return this.autocompleteCharacters().map(c => c.name);
   });
 
-  ngOnInit() {
+  constructor() {
     this.searchControl.valueChanges.pipe(
-      debounceTime(500),
-      distinctUntilChanged(),
-      tap((searchTerm) => {
-        this.searchChange.emit(searchTerm ?? '');
-      }),
-      switchMap((searchTerm) => {
-        const numericId = parseInt(searchTerm || '', 10);
-
-        if (!searchTerm || isNaN(numericId)) {
-          this.characters.set([]);
-          return of(null);
-        }
-
-        this.isLoading.set(true);
-
-        return this.simpsonsService.getCharacters(null, numericId).pipe(
-          finalize(() => this.isLoading.set(false))
-        );
-      }),
-      takeUntilDestroyed(this.destroyRef)
-    ).subscribe((response: IPaginatedResponse | ICharacter | null) => {
-      if (!response) {
-        this.characters.set([]);
-        return;
-      }
-
-      if ('results' in response) {
-         this.characters.set(response.results);
-      } else {
-         this.characters.set([response as ICharacter]);
-      }
+      takeUntilDestroyed()
+    ).subscribe((searchTerm) => {
+      const term = searchTerm ?? '';
+      this.searchChange.emit(term);
+      this.store.dispatch(CharacterActions.loadAutocompleteOptions({ id: term }));
     });
   }
 }
