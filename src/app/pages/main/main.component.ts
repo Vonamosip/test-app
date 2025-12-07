@@ -35,19 +35,11 @@ export class MainComponent implements OnInit {
   public searchId = this.store.selectSignal(CharacterSelectors.selectSearchId);
 
   ngOnInit() {
-    this.onSearch('');
-  }
-
-  public onSearch(searchTerm: string) {
-    this.store.dispatch(CharacterActions.setSearchId({ id: searchTerm }));
+    this.store.dispatch(CharacterActions.setSearchId({ id: '' }));
   }
 
   public selectCharacterHandler(character: ICharacter) {
     this.store.dispatch(CharacterActions.selectCharacter({ character }));
-  }
-
-  public closeModal() {
-    this.store.dispatch(CharacterActions.clearSelection());
   }
 
   public onScroll(index: number) {
@@ -63,5 +55,4 @@ export class MainComponent implements OnInit {
       this.store.dispatch(CharacterActions.loadNextPage());
     }
   }
-
 }
