@@ -1,9 +1,9 @@
 import { createAction, props } from '@ngrx/store';
 import { HttpErrorResponse } from '@angular/common/http';
-import { ICharacter } from '../interfaces/character.interface';
+import { ICharacter, ISearchHistory } from '../interfaces/character.interface';
 import { IPaginatedResponse } from '../interfaces/pagination.interface';
 import { ChangedCanvasCharacter } from '../interfaces/canvas.interface';
-import { ISearchHistory } from '../interfaces/character.interface';
+
 
 export const setSearch = createAction(
   '[SearchBar] Set Search',

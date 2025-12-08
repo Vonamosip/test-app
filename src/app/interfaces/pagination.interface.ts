@@ -8,9 +8,6 @@ export interface IApiPageInfo {
 }
 
 export interface IPaginatedResponse {
-  count: number;
-  next: string | null;
-  prev: string | null;
-  pages: number;
+  info: IApiPageInfo;
   results: ICharacter[];
 }

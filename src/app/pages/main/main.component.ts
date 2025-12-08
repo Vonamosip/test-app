@@ -1,6 +1,7 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, viewChild, effect } from '@angular/core';
+import { CommonModule } from '@angular/common';
 import { Store } from '@ngrx/store';
-import { ScrollingModule } from '@angular/cdk/scrolling';
+import { ScrollingModule, CdkVirtualScrollViewport } from '@angular/cdk/scrolling';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { CharacterComponent } from "../../shared/character/character.component";
 import { SearchBarComponent } from '../../shared/search-bar/search-bar.component';
@@ -8,7 +9,6 @@ import { ModalComponent } from '../../shared/modal/modal.component';
 import { ICharacter } from '../../interfaces/character.interface';
 import * as CharacterSelectors from '../../store/character.selector';
 import * as CharacterActions from '../../store/characters.actions';
-import { CommonModule } from '@angular/common';
 
 @Component({
   standalone: true,
@@ -27,6 +27,8 @@ import { CommonModule } from '@angular/common';
 export class MainComponent implements OnInit {
   private store = inject(Store);
 
+  private viewport = viewChild(CdkVirtualScrollViewport);
+
   public characters = this.store.selectSignal(CharacterSelectors.selectAllCharacters);
   public isLoading = this.store.selectSignal(CharacterSelectors.selectIsLoading);
   public selectCharacter = this.store.selectSignal(CharacterSelectors.selectSelectedCharacter);
@@ -34,9 +36,15 @@ export class MainComponent implements OnInit {
   public currentPage = this.store.selectSignal(CharacterSelectors.selectCurrentPage);
   public searchQuery = this.store.selectSignal(CharacterSelectors.selectSearchQuery);
 
+  constructor() {
+    effect(() => {
+      const query = this.searchQuery();
+      this.viewport()?.scrollToIndex(0);
+    });
+  }
+
   ngOnInit() {
     const currentQuery = this.searchQuery();
-
     this.store.dispatch(CharacterActions.setSearch({ query: currentQuery || '' }));
   }
 

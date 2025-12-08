@@ -1,4 +1,4 @@
-import { Component, computed, effect, inject } from '@angular/core';
+import { Component, computed, DestroyRef, effect, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { MatAutocompleteModule } from '@angular/material/autocomplete';
@@ -33,6 +33,7 @@ export class SearchBarComponent {
   public characters = this.store.selectSignal(CharacterSelectors.selectAllCharacters);
   public historySuggestions = this.store.selectSignal(CharacterSelectors.selectHistorySuggestions);
   public isLoading = this.store.selectSignal(CharacterSelectors.selectIsLoading);
+  private destroyRef = inject(DestroyRef);
 
   public searchControl = new FormControl<string | ICharacter>(this.searchQuery() || '');
 
@@ -49,11 +50,11 @@ export class SearchBarComponent {
 
   constructor() {
     this.searchControl.valueChanges.pipe(
-      debounceTime(500),
+      debounceTime(1000),
       distinctUntilChanged(),
-      takeUntilDestroyed()
+      takeUntilDestroyed(this.destroyRef)
     ).subscribe((searchTerm) => {
-      const term = typeof searchTerm === 'string' ? searchTerm : searchTerm?.id.toString();
+      const term = typeof searchTerm === 'string' ? searchTerm : searchTerm?.name;
       const cleanTerm = term ?? '';
 
       if (cleanTerm !== this.searchQuery()) {
@@ -64,9 +65,10 @@ export class SearchBarComponent {
     effect(() => {
       const storeQuery = this.searchQuery();
       const controlValue = this.searchControl.value;
+
       const controlString = typeof controlValue === 'string'
         ? controlValue
-        : controlValue?.id?.toString() || '';
+        : controlValue?.name || '';
 
       if (storeQuery !== undefined && storeQuery !== controlString) {
         this.searchControl.setValue(storeQuery, { emitEvent: false });

@@ -2,9 +2,10 @@
   <mat-form-field
     appearance="outline"
     subscriptSizing="dynamic"
+    floatLabel="always"
     class="w-full
            [&_.mdc-text-field--outlined]:!bg-white
-           [&_.mdc-text-field--outlined]:!rounded-full
+           [&_.mdc-text-field--outlined]:!rounded-3xl
            [&_.mdc-text-field--outlined]:!shadow-md
            [&_.mdc-text-field--outlined]:!border-none
            [&_.mdc-notched-outline]:!hidden
@@ -21,10 +22,10 @@
     <input
       matInput
       type="text"
-      placeholder="Find character by ID (e.g. 1, 5...)"
+      placeholder="Find characters by name"
       [formControl]="searchControl"
       [matAutocomplete]="auto"
-      class="!text-gray-800 !font-medium placeholder:!text-gray-400"
+      class="!text-gray-800 !font-medium placeholder:!text-gray-400 placeholder:!opacity-100"
     >
 
     @if (searchControl.value) {
@@ -36,7 +37,7 @@
     <mat-autocomplete
         #auto="matAutocomplete"
         [displayWith]="displayFn"
-        class="!bg-white !shadow-xl !rounded-b-xl !border !border-gray-100 !mt-2">
+        class="!bg-white !shadow-xl !rounded-2xl !border !border-gray-100 !mt-2">
 
       @if (filteredOptions().history.length > 0) {
         <mat-optgroup label="Recent Searches" class="!font-bold !text-gray-500 !text-xs !uppercase !tracking-wider">
@@ -61,7 +62,6 @@
               [value]="character"
               class="!border-b !border-gray-50 last:!border-0 hover:!bg-blue-50 !px-4 !py-2">
               <span class="text-gray-700 font-medium">{{ character.name }}</span>
-              <span class="text-gray-400 text-xs ml-2">(ID: {{ character.id }})</span>
             </mat-option>
           }
         </mat-optgroup>

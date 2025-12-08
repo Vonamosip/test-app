@@ -1,10 +1,9 @@
 import { createReducer, on } from '@ngrx/store';
 import { createEntityAdapter, EntityAdapter, EntityState } from '@ngrx/entity';
-import * as CharacterActions from './characters.actions';
-import { ICharacter } from '../interfaces/character.interface';
-import { IPaginatedResponse, IApiPageInfo } from '../interfaces/pagination.interface';
+import { ICharacter, ISearchHistory } from '../interfaces/character.interface';
+import { IApiPageInfo } from '../interfaces/pagination.interface';
 import { ChangedCanvasCharacter } from '../interfaces/canvas.interface';
-import { ISearchHistory } from '../interfaces/character.interface';
+import * as CharacterActions from './characters.actions';
 
 export interface HistoryState extends EntityState<ISearchHistory> {}
 
@@ -46,13 +45,10 @@ export const characterReducer = createReducer(
   initialState,
 
   on(CharacterActions.setSearch, (state, { query }) => {
-    const numericId = parseInt(query, 10);
-    const isValidId = !isNaN(numericId) && query.trim() !== '';
-
     return appAdapter.removeAll({
       ...state,
       searchQuery: query,
-      searchId: isValidId ? numericId : null,
+      searchId: null,
       currentPage: 1,
       pagination: null,
       isLoading: true,
@@ -70,17 +66,11 @@ export const characterReducer = createReducer(
     let newChars: ICharacter[] = [];
     let newInfo: IApiPageInfo | null = null;
 
-    if ('results' in response) {
+    if (response && 'results' in response) {
       newChars = response.results;
-      newInfo = {
-        count: response.count,
-        pages: response.pages,
-        next: response.next,
-        prev: response.prev
-      };
-    } else {
-      newChars = [response as ICharacter];
-      newInfo = null;
+      if ('info' in response) {
+        newInfo = response.info;
+      }
     }
 
     return appAdapter.addMany(newChars, {

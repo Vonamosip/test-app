@@ -1,4 +1,3 @@
 export const environment = {
-  Api:"https://thesimpsonsapi.com/api",
-  ApiCdn: 'https://cdn.thesimpsonsapi.com'
+  baseUrl:  "https://rickandmortyapi.com/api",
 };
