@@ -6,8 +6,8 @@ import { CharacterComponent } from "../../shared/character/character.component";
 import { SearchBarComponent } from '../../shared/search-bar/search-bar.component';
 import { ModalComponent } from '../../shared/modal/modal.component';
 import { ICharacter } from '../../interfaces/character.interface';
-import * as CharacterActions from '../../store/characters.actions';
 import * as CharacterSelectors from '../../store/character.selector';
+import * as CharacterActions from '../../store/characters.actions';
 import { CommonModule } from '@angular/common';
 
 @Component({
@@ -32,10 +32,12 @@ export class MainComponent implements OnInit {
   public selectCharacter = this.store.selectSignal(CharacterSelectors.selectSelectedCharacter);
   public pagination = this.store.selectSignal(CharacterSelectors.selectPagination);
   public currentPage = this.store.selectSignal(CharacterSelectors.selectCurrentPage);
-  public searchId = this.store.selectSignal(CharacterSelectors.selectSearchId);
+  public searchQuery = this.store.selectSignal(CharacterSelectors.selectSearchQuery);
 
   ngOnInit() {
-    this.store.dispatch(CharacterActions.setSearchId({ id: '' }));
+    const currentQuery = this.searchQuery();
+
+    this.store.dispatch(CharacterActions.setSearch({ query: currentQuery || '' }));
   }
 
   public selectCharacterHandler(character: ICharacter) {
@@ -43,7 +45,7 @@ export class MainComponent implements OnInit {
   }
 
   public onScroll(index: number) {
-    if (this.searchId() !== null) return;
+    if (this.searchQuery()) return;
     if (this.isLoading()) return;
 
     const totalPages = this.pagination()?.pages || 100;

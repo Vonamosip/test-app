@@ -1,6 +1,6 @@
 import { Component, input } from '@angular/core';
 import { ICharacter } from '../../interfaces/character.interface';
-import { environment } from '../../environments/environment.development';
+import { environment } from '../../../environments/environment.development';
 @Component({
   selector: 'app-character',
   templateUrl: './character.component.html',

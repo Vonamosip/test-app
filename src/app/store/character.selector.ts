@@ -1,5 +1,5 @@
 import { createFeatureSelector, createSelector } from '@ngrx/store';
-import { CharacterState, selectAll } from './characters.reducers';
+import { CharacterState, selectAll, selectAllHistoryItems } from './characters.reducers';
 
 export const selectCharacterState = createFeatureSelector<CharacterState>('character');
 
@@ -23,6 +23,11 @@ export const selectSearchId = createSelector(
   (state) => state.searchId
 );
 
+export const selectSearchQuery = createSelector(
+  selectCharacterState,
+  (state) => state.searchQuery
+);
+
 export const selectPagination = createSelector(
   selectCharacterState,
   (state) => state.pagination
@@ -33,7 +38,37 @@ export const selectCurrentPage = createSelector(
   (state) => state.currentPage
 );
 
-export const selectAutocompleteOptions = createSelector(
+export const selectChangedCharacters = createSelector(
   selectCharacterState,
-  (state) => state.autocompleteOptions
+  (state) => state.changedCharacters
+);
+
+export const selectChangedCharactersById = (id: number) => createSelector(
+  selectChangedCharacters,
+  (changedCharacters) => changedCharacters.find(c => c.characterId === id)
+);
+
+export const selectHistoryState = createSelector(
+  selectCharacterState,
+  (state) => state.history
+);
+
+export const selectAllHistory = createSelector(
+  selectHistoryState,
+  selectAllHistoryItems
+);
+
+export const selectHistorySuggestions = createSelector(
+  selectAllHistory,
+  selectSearchQuery,
+  (history, query) => {
+    if (!query || query.trim() === '') return history.slice(0, 5);
+
+    const lowerQuery = query.toLowerCase().trim();
+
+    return history.filter(item => {
+      const itemText = item.query.toLowerCase();
+      return itemText.includes(lowerQuery);
+    }).slice(0, 5);
+  }
 );

@@ -9,3 +9,9 @@ export interface ICharacter {
   phrases: string[];
   status: string;
 }
+
+export interface ISearchHistory {
+  id: string;
+  query: string;
+  timestamp: number;
+}

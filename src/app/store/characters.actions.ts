@@ -2,10 +2,12 @@ import { createAction, props } from '@ngrx/store';
 import { HttpErrorResponse } from '@angular/common/http';
 import { ICharacter } from '../interfaces/character.interface';
 import { IPaginatedResponse } from '../interfaces/pagination.interface';
+import { ChangedCanvasCharacter } from '../interfaces/canvas.interface';
+import { ISearchHistory } from '../interfaces/character.interface';
 
-export const setSearchId = createAction(
-  '[SearchBar] Set Search ID',
-  props<{ id: string }>()
+export const setSearch = createAction(
+  '[SearchBar] Set Search',
+  props<{ query: string }>()
 );
 
 export const loadNextPage = createAction(
@@ -22,16 +24,6 @@ export const loadCharactersFailure = createAction(
   props<{ error: HttpErrorResponse }>()
 );
 
-export const loadAutocompleteOptions = createAction(
-  '[SearchBar] Load Autocomplete Options',
-  props<{ id: string }>()
-);
-
-export const loadAutocompleteSuccess = createAction(
-  '[SearchBar] Load Autocomplete Success',
-  props<{ response: IPaginatedResponse | ICharacter }>()
-);
-
 export const selectCharacter = createAction(
   '[Character List] Select Character',
   props<{ character: ICharacter }>()
@@ -39,4 +31,18 @@ export const selectCharacter = createAction(
 
 export const clearSelection = createAction(
   '[Modal] Clear Selection'
+);
+
+export const updateChangedCharacters = createAction(
+  "[Canvas] Save Characters Canvas",
+  props<{ changedCharacters: ChangedCanvasCharacter[] }>(),
+);
+
+export const addToHistory = createAction(
+  '[History] Add To History',
+  props<{ item: ISearchHistory }>()
+);
+
+export const clearHistory = createAction(
+  '[History] Clear History'
 );
