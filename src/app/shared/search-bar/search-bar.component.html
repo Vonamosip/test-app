@@ -29,7 +29,7 @@
     >
 
     @if (searchControl.value) {
-      <button mat-icon-button matSuffix (click)="clearSearch()" type="button" class="!mr-[-8px]">
+      <button mat-icon-button matSuffix (click)="clearSearch()" type="button" class="cursor-pointer">
         <mat-icon class="!text-gray-400 !text-lg">close</mat-icon>
       </button>
     }
@@ -43,10 +43,11 @@
         <mat-optgroup label="Recent Searches" class="!font-bold !text-gray-500 !text-xs !uppercase !tracking-wider">
           @for (item of filteredOptions().history; track item.id) {
             <mat-option
+
               [value]="item.query"
               (click)="selectHistory(item.query)"
               class="!border-b !border-gray-50 last:!border-0 hover:!bg-gray-50 !px-4 !py-2 !h-10">
-              <div class="flex items-center">
+              <div class="flex items-center mx-auto" >
                 <mat-icon class="!w-4 !h-4 !text-gray-400 !mr-2 !text-sm flex items-center justify-center">history</mat-icon>
                 <span class="text-gray-600 text-sm font-medium">{{ item.query }}</span>
               </div>
@@ -68,7 +69,7 @@
       }
 
       @if (searchControl.value && !isLoading() && filteredOptions().api.length === 0) {
-        <mat-option disabled class="!px-4 !py-3 !opacity-100">
+        <mat-option disabled class=" mx-auto !px-4 !py-3 !opacity-100">
           <div class="flex flex-col items-center justify-center text-gray-400 py-2">
             <mat-icon class="!w-8 !h-8 !text-gray-300 mb-1">search_off</mat-icon>
             <span class="text-sm">No characters found for "{{ searchControl.value }}"</span>

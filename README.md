@@ -2,6 +2,13 @@
 ## Preview
 
 
+
+
+https://github.com/user-attachments/assets/23c5fed6-c6bb-4a9b-a325-a88b4c856bc7
+
+
+
+
 ## Technologies
 This project was created using the following technologies:
   **Angular:** A platform for building desktop web applications.
@@ -25,7 +32,7 @@ To get a local copy up and running, follow these simple steps.
 
 1.  **Get the code from GitHub:**
    
-    git clone https://github.com/Aliaksandr-Sokhar/test-app-lumana
+    git clone git@github.com:Vonamosip/test-app.git
    
 
 
